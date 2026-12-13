@@ -1,0 +1,185 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'cart_detail' %}">Back to Cart 🛒</a>
+        </nav>
+
+    </header>
+
+
+    <!-- CHECKOUT -->
+    <main class="checkout-container">
+
+        <h1>Checkout</h1>
+
+        <p>Enter your delivery information to complete your order.</p>
+
+
+        {% if messages %}
+
+            <div class="messages">
+
+                {% for message in messages %}
+
+                    <p class="checkout-message">
+                        {{ message }}
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="checkout-layout">
+
+
+            <!-- DELIVERY FORM -->
+            <section class="checkout-form">
+
+                <h2>Delivery Information</h2>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <label for="full_name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        value="{{ request.user.get_full_name }}"
+                        maxlength="150"
+                        autocomplete="name"
+                        required
+                    >
+
+
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="03XXXXXXXXX"
+                        maxlength="20"
+                        autocomplete="tel"
+                        required
+                    >
+
+
+                    <label for="address">Delivery Address</label>
+
+                    <textarea
+                        id="address"
+                        name="address"
+                        rows="4"
+                        placeholder="House number, street, area"
+                        autocomplete="street-address"
+                        required
+                    ></textarea>
+
+
+                    <label for="city">City</label>
+
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        placeholder="Enter your city"
+                        maxlength="100"
+                        autocomplete="address-level2"
+                        required
+                    >
+
+
+                    <button type="submit" class="product-btn">
+                        Confirm Order
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- ORDER SUMMARY -->
+            <section class="checkout-summary">
+
+                <h2>Your Order</h2>
+
+                {% for item in cart %}
+
+                    <div class="summary-item">
+
+                        <span>
+                            {{ item.product.name }} × {{ item.quantity }}
+                        </span>
+
+                        <span>
+                            Rs. {{ item.total_price }}
+                        </span>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>Your cart is empty.</p>
+
+                {% endfor %}
+
+
+                <hr>
+
+                <h3>
+                    Total: Rs. {{ cart.get_total_price }}
+                </h3>
+
+            </section>
+
+        </div>
+
+
+        <a href="{% url 'cart_detail' %}" class="continue-shopping">
+            ← Return to Cart
+        </a>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

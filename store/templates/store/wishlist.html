@@ -1,0 +1,133 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wishlist | ZAYLO</title>
+
+    <link rel="stylesheet"
+          href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'cart_detail' %}">Cart 🛒</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'profile' %}">My Account</a>
+        </nav>
+
+    </header>
+
+
+    <main class="container">
+
+        <h1>My Wishlist ♡</h1>
+
+        <p>Your saved products.</p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="alert">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+
+        {% if wishlist_items %}
+
+            <div class="products">
+
+                {% for item in wishlist_items %}
+
+                    <div class="product">
+
+                        {% if item.product.image %}
+
+                            <div class="product-image-box">
+
+                                <img
+                                    src="{{ item.product.image.url }}"
+                                    alt="{{ item.product.name }}"
+                                >
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="product-image-box">
+                                <div class="emoji">📦</div>
+                            </div>
+
+                        {% endif %}
+
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p>Rs. {{ item.product.price }}</p>
+
+
+                        <a href="{% url 'product_detail' item.product.id %}"
+                           class="product-btn">
+                            View Product
+                        </a>
+
+
+                        <form method="POST"
+                              action="{% url 'remove_from_wishlist' item.product.id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="wishlist-btn">
+                                Remove from Wishlist
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <h2>Your wishlist is empty.</h2>
+
+                <p>You haven't saved any products yet.</p>
+
+                <a href="{% url 'home' %}" class="product-btn">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+    </footer>
+
+</body>
+
+</html>

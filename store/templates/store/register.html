@@ -1,0 +1,91 @@
+```html
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | ZAYLO</title>
+
+    <link rel="stylesheet"
+          href="{% static 'store/css/style.css' %}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">ZAYLO</div>
+
+    <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'login' %}">Login</a>
+    </nav>
+
+</header>
+
+<section class="auth-container">
+
+    <div class="auth-box">
+
+        <h1>Create Your Account</h1>
+
+        <p>Join ZAYLO and start shopping!</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="product-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="auth-link">
+
+            Already have an account?
+
+            <a href="{% url 'login' %}">
+                Login
+            </a>
+
+        </p>
+
+        <a href="{% url 'home' %}">
+            Back to Home
+        </a>
+
+    </div>
+
+</section>
+
+<footer class="footer">
+
+    <h2>ZAYLO</h2>
+
+    <p>Your Online Shopping Destination.</p>
+
+</footer>
+
+</body>
+
+</html>
+```

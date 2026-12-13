@@ -1,0 +1,264 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZAYLO | Online Shopping</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <form class="search-box" method="GET" action="{% url 'home' %}">
+            <input
+                type="text"
+                name="q"
+                placeholder="Search for products..."
+                value="{{ query|default:'' }}"
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'profile' %}">My Account</a>
+
+                <a href="{% url 'my_wishlist' %}">❤️ My Wishlist</a>
+
+                <a href="{% url 'my_notifications' %}">🔔 Notifications</a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+
+            {% endif %}
+
+            <a href="{% url 'cart_detail' %}">Cart 🛒</a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <h1>Discover More. Shop Better.</h1>
+
+        <p>
+            Find your favorite products at amazing prices.
+        </p>
+
+        <a href="#products" class="hero-btn">
+            Start Shopping
+        </a>
+
+    </section>
+
+
+    <!-- CATEGORIES -->
+    <h2 class="section-title">
+        Shop by Category
+    </h2>
+
+    <section class="categories">
+
+        {% for category in categories %}
+
+            <a
+                href="?category={{ category.id }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+                class="category"
+            >
+
+                <span>🛍️</span>
+
+                <h3>{{ category.name }}</h3>
+
+                <p>Explore Products →</p>
+
+            </a>
+
+        {% empty %}
+
+            <p>No categories available yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- PRODUCTS HEADING -->
+    <h2 class="section-title" id="products">
+
+        {% if category_id %}
+            Category Products
+        {% elif query %}
+            Search Results for "{{ query }}"
+        {% else %}
+            Featured Products
+        {% endif %}
+
+    </h2>
+
+    <a href="{% url 'home' %}" class="product-btn">
+        View All Products
+    </a>
+
+
+    <!-- SORT PRODUCTS -->
+    <div class="sort-container">
+
+        <form method="GET" action="{% url 'home' %}">
+
+            <input type="hidden" name="q" value="{{ query|default:'' }}">
+            <input type="hidden" name="category" value="{{ category_id|default:'' }}">
+
+            <label for="sort">Sort Products:</label>
+
+            <select name="sort" id="sort" onchange="this.form.submit()">
+
+                <option value="" {% if not sort %}selected{% endif %}>
+                    Default
+                </option>
+
+                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>
+                    Price: Low to High
+                </option>
+
+                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>
+                    Price: High to Low
+                </option>
+
+                <option value="name" {% if sort == 'name' %}selected{% endif %}>
+                    Name: A to Z
+                </option>
+
+            </select>
+
+        </form>
+
+    </div>
+
+
+    <!-- PRODUCT SECTION -->
+    <section class="products">
+
+        {% for product in products %}
+
+            <div class="product">
+
+                <div class="product-image-box">
+
+                    {% if product.image %}
+
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <div class="emoji">📦</div>
+
+                    {% endif %}
+
+                    {% if product.stock > 0 %}
+
+                        <span class="stock-badge">
+                            In Stock
+                        </span>
+
+                    {% else %}
+
+                        <span class="out-stock-badge">
+                            Sold Out
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="product-info">
+
+                    <p class="product-category">
+                        {{ product.category.name }}
+                    </p>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <p class="price">
+                        Rs. {{ product.price }}
+                    </p>
+
+                    <p class="stock-text">
+
+                        {% if product.stock > 0 %}
+
+                            {{ product.stock }} items available
+
+                        {% else %}
+
+                            Currently unavailable
+
+                        {% endif %}
+
+                    </p>
+
+                    <a
+                        href="{% url 'product_detail' product.id %}"
+                        class="product-btn"
+                    >
+                        View Product →
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="no-products">
+                No products found. Try another search.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

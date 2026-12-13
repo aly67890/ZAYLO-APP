@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+db.sqlite3
+zaylo_data.json
+.env
+.env.*
+staticfiles/
+.vscode/
+.idea/
+
+Zaylo/
+*.gitignore~

@@ -1,0 +1,244 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'profile' %}">My Account</a>
+            <a href="{% url 'cart_detail' %}">Cart 🛒</a>
+            <a href="{% url 'my_notifications' %}">Notifications 🔔</a>
+        </nav>
+
+    </header>
+
+
+    <!-- ORDERS SECTION -->
+    <section class="orders-container">
+
+        <h1>My Orders 📦</h1>
+
+        <p class="orders-subtitle">
+            View your shopping history and order status.
+        </p>
+
+
+        <!-- MESSAGES -->
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="alert-message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- ORDER LIST -->
+        {% for order in orders %}
+
+            <div class="order-card">
+
+
+                <!-- ORDER HEADER -->
+                <div class="order-header">
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <span class="order-status status-{{ order.status|lower }}">
+                        {{ order.status }}
+                    </span>
+
+                    <a
+                        href="{% url 'order_detail' order.id %}"
+                        class="product-btn"
+                    >
+                        View Order Details
+                    </a>
+
+                </div>
+
+
+                <!-- ORDER PROGRESS -->
+                <div class="order-progress">
+
+                    {% if order.status == 'Cancelled' %}
+
+                        <div class="cancelled-progress">
+                            Order Cancelled
+                        </div>
+
+                    {% else %}
+
+                        <div class="progress-step {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+                            Pending
+                        </div>
+
+                        <div class="progress-step {% if order.status == 'Confirmed' or order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+                            Confirmed
+                        </div>
+
+                        <div class="progress-step {% if order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+                            Shipped
+                        </div>
+
+                        <div class="progress-step {% if order.status == 'Delivered' %}completed{% endif %}">
+                            Delivered
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CANCEL ORDER -->
+                {% if order.status == 'Pending' or order.status == 'Confirmed' %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'cancel_order' order.id %}"
+                        onsubmit="return confirm('Are you sure you want to cancel this order?');"
+                    >
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="cancel-order-btn">
+                            Cancel Order
+                        </button>
+
+                    </form>
+
+                {% elif order.status == 'Shipped' %}
+
+                    <p class="order-note">
+                        This order has been shipped and can no longer be cancelled.
+                    </p>
+
+                {% elif order.status == 'Delivered' %}
+
+                    <p class="order-note">
+                        This order has been delivered successfully.
+                    </p>
+
+                {% endif %}
+
+
+                <!-- ORDER DATE -->
+                <p>
+                    <strong>Date:</strong>
+                    {{ order.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+
+                <!-- ORDER TOTAL -->
+                <p>
+                    <strong>Total:</strong>
+                    Rs. {{ order.total_amount }}
+                </p>
+
+
+                <!-- DELIVERY INFORMATION -->
+                <div class="delivery-details">
+
+                    <h4>Delivery Information</h4>
+
+                    <p>
+                        <strong>Name:</strong>
+                        {{ order.full_name }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ order.phone }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                    <p>
+                        <strong>City:</strong>
+                        {{ order.city }}
+                    </p>
+
+                </div>
+
+
+                <!-- ORDERED PRODUCTS -->
+                <div class="order-items">
+
+                    <strong>Products:</strong>
+
+                    {% for item in order.items.all %}
+
+                        <p>
+                            {{ item.product.name }}
+                            × {{ item.quantity }}
+                        </p>
+
+                    {% empty %}
+
+                        <p>No products found.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+
+            <!-- EMPTY ORDERS -->
+            <div class="empty-orders">
+
+                <h2>No Orders Yet!</h2>
+
+                <p>You haven't placed any orders.</p>
+
+                <a href="{% url 'home' %}" class="product-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

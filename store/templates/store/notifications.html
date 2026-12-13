@@ -1,0 +1,123 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | ZAYLO</title>
+
+    <link rel="stylesheet"
+          href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'cart_detail' %}">Cart</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'my_wishlist' %}">Wishlist</a>
+            <a href="{% url 'profile' %}">My Account</a>
+        </nav>
+
+    </header>
+
+    <main class="container">
+
+        <h1>My Notifications</h1>
+
+        <p>Stay updated with your orders and account activity.</p>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <p class="alert">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="notifications-container">
+
+            {% for notification in notifications %}
+
+                <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+                    <p>{{ notification.message }}</p>
+
+                    <small>
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                    <div class="notification-actions">
+
+                        {% if not notification.is_read %}
+
+                            <form method="POST"
+                                  action="{% url 'mark_notification_read' notification.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit">
+                                    Mark as Read
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span>✓ Read</span>
+
+                        {% endif %}
+
+                        {% if notification.link %}
+                            <a href="{{ notification.link }}">
+                                View Details
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+
+                    <h2>No Notifications Yet</h2>
+
+                    <p>
+                        You'll see your order updates and other notifications here.
+                    </p>
+
+                    <a href="{% url 'home' %}" class="product-btn">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+    </footer>
+
+</body>
+
+</html>
+```

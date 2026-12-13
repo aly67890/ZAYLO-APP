@@ -1,0 +1,103 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmed | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'profile' %}">My Account</a>
+        </nav>
+
+    </header>
+
+
+    <!-- ORDER SUCCESS -->
+    <main class="success-container">
+
+        <div class="success-card">
+
+            <div class="success-icon">✓</div>
+
+            <h1>Thank You for Shopping!</h1>
+
+            <p>Your order has been placed successfully.</p>
+
+
+            <!-- ORDER INFORMATION -->
+            <div class="success-order-details">
+
+                <h2>Order #{{ order.id }}</h2>
+
+                <p>
+                    <strong>Customer:</strong>
+                    {{ order.full_name }}
+                </p>
+
+                <p>
+                    <strong>Delivery City:</strong>
+                    {{ order.city }}
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    Rs. {{ order.total_amount }}
+                </p>
+
+                <p>
+                    <strong>Order Status:</strong>
+                    {{ order.status }}
+                </p>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="success-actions">
+
+                <a href="{% url 'my_orders' %}" class="product-btn">
+                    View My Orders
+                </a>
+
+                <a href="{% url 'home' %}" class="continue-shopping">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

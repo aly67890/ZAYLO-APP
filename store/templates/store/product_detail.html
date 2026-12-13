@@ -1,0 +1,304 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'cart_detail' %}">Cart 🛒</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'profile' %}">My Account</a>
+                <a href="{% url 'my_orders' %}">My Orders</a>
+                <a href="{% url 'my_wishlist' %}">Wishlist ❤️</a>
+                <a href="{% url 'my_notifications' %}">Notifications 🔔</a>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    <!-- MESSAGES -->
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <p class="alert">{{ message }}</p>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- PRODUCT DETAILS -->
+    <section class="product-detail">
+
+        <div class="detail-image">
+
+            {% if product.image %}
+
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                >
+
+            {% else %}
+
+                <div class="emoji">📦</div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="detail-info">
+
+            <p class="detail-category">
+                {{ product.category.name }}
+            </p>
+
+            <h1>{{ product.name }}</h1>
+
+            <h2 class="detail-price">
+                Rs. {{ product.price }}
+            </h2>
+
+            <p class="detail-description">
+                {{ product.description }}
+            </p>
+
+
+            <!-- STOCK AND ADD TO CART -->
+            {% if product.available and product.stock > 0 %}
+
+                <p class="stock-status">
+                    In Stock: {{ product.stock }}
+                </p>
+
+                <form
+                    method="POST"
+                    action="{% url 'cart_add' product.id %}"
+                >
+
+                    {% csrf_token %}
+
+                    <label for="quantity">Quantity:</label>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        value="1"
+                        min="1"
+                        max="{{ product.stock }}"
+                        required
+                    >
+
+                    <button type="submit" class="product-btn">
+                        Add to Cart
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p class="stock-status">
+                    Currently Unavailable
+                </p>
+
+            {% endif %}
+
+
+            <!-- WISHLIST -->
+            {% if user.is_authenticated %}
+
+                <form
+                    method="POST"
+                    action="{% url 'add_to_wishlist' product.id %}"
+                >
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="wishlist-btn">
+                        Add to Wishlist ♡
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="wishlist-btn">
+                    Login to Add to Wishlist
+                </a>
+
+            {% endif %}
+
+
+            <p>
+                <a href="{% url 'home' %}">
+                    ← Continue Shopping
+                </a>
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- CUSTOMER REVIEWS -->
+    <section class="reviews-section">
+
+        <h2>Customer Reviews</h2>
+
+        <div class="average-rating">
+
+            <h3>{{ average_rating|floatformat:1 }} / 5</h3>
+
+            <p>Average Customer Rating</p>
+
+        </div>
+
+
+        <hr>
+
+        <!-- WRITE REVIEW -->
+        <h3>Write Your Review</h3>
+
+        {% if user.is_authenticated %}
+
+            <form method="POST" class="review-form">
+
+                {% csrf_token %}
+
+                <label for="rating">Your Rating:</label>
+
+                <select name="rating" id="rating" required>
+
+                    <option value="">Select Stars</option>
+                    <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                    <option value="3">⭐⭐⭐ - Good</option>
+                    <option value="2">⭐⭐ - Fair</option>
+                    <option value="1">⭐ - Poor</option>
+
+                </select>
+
+
+                <label for="comment">Your Comment:</label>
+
+                <textarea
+                    name="comment"
+                    id="comment"
+                    rows="4"
+                    placeholder="Share your experience..."
+                ></textarea>
+
+
+                <button type="submit" class="product-btn">
+                    Submit Review
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p>
+                Please
+                <a href="{% url 'login' %}">log in</a>
+                to write a review.
+            </p>
+
+        {% endif %}
+
+
+        <hr>
+
+        <!-- EXISTING REVIEWS -->
+        <h3>What Customers Say</h3>
+
+        {% for review in reviews %}
+
+            <div class="review-card">
+
+                <h4>{{ review.user.username }}</h4>
+
+                <p class="review-stars">
+
+                    {% if review.rating == 5 %}
+                        ⭐⭐⭐⭐⭐
+                    {% elif review.rating == 4 %}
+                        ⭐⭐⭐⭐
+                    {% elif review.rating == 3 %}
+                        ⭐⭐⭐
+                    {% elif review.rating == 2 %}
+                        ⭐⭐
+                    {% else %}
+                        ⭐
+                    {% endif %}
+
+                </p>
+
+                <p>{{ review.comment }}</p>
+
+                <small>
+                    {{ review.created_at|date:"d M Y" }}
+                </small>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                No reviews yet. Be the first to review this product!
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

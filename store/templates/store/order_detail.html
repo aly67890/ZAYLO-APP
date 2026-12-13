@@ -1,0 +1,189 @@
+```html
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">ZAYLO</div>
+
+    <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'my_orders' %}">My Orders</a>
+        <a href="{% url 'profile' %}">My Account</a>
+    </nav>
+</header>
+
+<section class="orders-container">
+
+    <h1>Order Details</h1>
+
+    <div class="order-card">
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="order-status status-{{ order.status|lower }}">
+                {{ order.status }}
+            </span>
+        </p>
+
+        <!-- ORDER PROGRESS -->
+
+        <div class="order-progress">
+
+            {% if order.status != 'Cancelled' %}
+
+                <div class="progress-step completed">
+                    Pending
+                </div>
+
+                <div class="progress-step {% if order.status == 'Confirmed' or order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+                    Confirmed
+                </div>
+
+                <div class="progress-step {% if order.status == 'Shipped' or order.status == 'Delivered' %}completed{% endif %}">
+                    Shipped
+                </div>
+
+                <div class="progress-step {% if order.status == 'Delivered' %}completed{% endif %}">
+                    Delivered
+                </div>
+
+            {% else %}
+
+                <div class="cancelled-progress">
+                    Order Cancelled
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <p>
+            <strong>Order Date:</strong>
+            {{ order.created_at|date:"d M Y, h:i A" }}
+        </p>
+
+        <p>
+            <strong>Total Amount:</strong>
+            Rs. {{ order.total_amount }}
+        </p>
+
+        <hr>
+
+        <!-- DELIVERY INFORMATION -->
+
+        <h3>Delivery Information</h3>
+
+        <p><strong>Name:</strong> {{ order.full_name }}</p>
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+        <p><strong>Address:</strong> {{ order.address }}</p>
+        <p><strong>City:</strong> {{ order.city }}</p>
+
+        <hr>
+
+        <!-- ORDERED PRODUCTS -->
+
+        <h3>Ordered Products</h3>
+
+        {% for item in order.items.all %}
+
+            <div class="order-product">
+
+                <p>
+                    <strong>Product:</strong>
+                    {{ item.product.name }}
+                </p>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    {{ item.quantity }}
+                </p>
+
+                <p>
+                    <strong>Price:</strong>
+                    Rs. {{ item.price }}
+                </p>
+
+                <p>
+                    <strong>Subtotal:</strong>
+                    Rs. {{ item.get_total }}
+                </p>
+
+            </div>
+
+            <hr>
+
+        {% empty %}
+
+            <p>No products found in this order.</p>
+
+        {% endfor %}
+
+        <!-- CANCEL ORDER -->
+
+        {% if order.status == 'Pending' or order.status == 'Confirmed' %}
+
+            <form method="POST"
+                  action="{% url 'cancel_order' order.id %}"
+                  onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="product-btn">
+                    Cancel Order
+                </button>
+
+            </form>
+
+        {% elif order.status == 'Shipped' %}
+
+            <p>
+                Your order has been shipped and can no longer be cancelled.
+            </p>
+
+        {% elif order.status == 'Delivered' %}
+
+            <p>
+                Your order has been delivered successfully.
+            </p>
+
+        {% elif order.status == 'Cancelled' %}
+
+            <p>
+                This order has been cancelled.
+            </p>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{% url 'my_orders' %}" class="product-btn">
+            Back to My Orders
+        </a>
+
+    </div>
+
+</section>
+
+<footer class="footer">
+    <h2>ZAYLO</h2>
+    <p>Your Online Shopping Destination.</p>
+</footer>
+
+</body>
+</html>
+```

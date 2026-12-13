@@ -1,0 +1,216 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Cart | ZAYLO</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{% url 'home' %}" class="logo">ZAYLO</a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'cart_detail' %}">Cart 🛒</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}">My Account</a>
+                <a href="{% url 'my_orders' %}">My Orders</a>
+                <a href="{% url 'my_wishlist' %}">Wishlist ❤️</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+
+    </header>
+
+
+    <!-- CART CONTENT -->
+    <main class="cart-container">
+
+        <h1>My Shopping Cart</h1>
+
+        <p>{{ cart.get_total_items }} items in your cart</p>
+
+
+        {% for item in cart %}
+
+            <div class="cart-item">
+
+                <!-- PRODUCT IMAGE -->
+                {% if item.product.image %}
+
+                    <img
+                        src="{{ item.product.image.url }}"
+                        alt="{{ item.product.name }}"
+                    >
+
+                {% else %}
+
+                    <div class="emoji">📦</div>
+
+                {% endif %}
+
+
+                <!-- PRODUCT INFORMATION -->
+                <div class="cart-info">
+
+                    <h3>{{ item.product.name }}</h3>
+
+                    <p>
+                        Price: Rs. {{ item.price }}
+                    </p>
+
+                    <p>
+                        Subtotal: Rs. {{ item.total_price }}
+                    </p>
+
+
+                    <!-- QUANTITY CONTROLS -->
+                    <div class="quantity-controls">
+
+                        <form
+                            method="POST"
+                            action="{% url 'cart_update' item.product.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="quantity"
+                                value="{{ item.quantity|add:'-1' }}"
+                            >
+
+                            <button
+                                type="submit"
+                                {% if item.quantity <= 1 %}disabled{% endif %}
+                                aria-label="Decrease quantity"
+                            >
+                                −
+                            </button>
+
+                        </form>
+
+
+                        <span>{{ item.quantity }}</span>
+
+
+                        <form
+                            method="POST"
+                            action="{% url 'cart_update' item.product.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="quantity"
+                                value="{{ item.quantity|add:'1' }}"
+                            >
+
+                            <button
+                                type="submit"
+                                {% if item.quantity >= item.product.stock %}disabled{% endif %}
+                                aria-label="Increase quantity"
+                            >
+                                +
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- REMOVE PRODUCT -->
+                    <form
+                        method="POST"
+                        action="{% url 'cart_remove' item.product.id %}"
+                    >
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-btn">
+                            Remove
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <!-- EMPTY CART -->
+            <div class="empty-cart">
+
+                <h2>Your cart is empty!</h2>
+
+                <p>Discover something you love at ZAYLO.</p>
+
+                <a href="{% url 'home' %}" class="product-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- ORDER SUMMARY -->
+        {% if cart %}
+
+            <div class="cart-total">
+
+                <h2>Order Summary</h2>
+
+                <p>
+                    Total items: {{ cart.get_total_items }}
+                </p>
+
+                <h2>
+                    Total: Rs. {{ cart.get_total_price }}
+                </h2>
+
+                <a href="{% url 'checkout' %}" class="product-btn">
+                    Proceed to Checkout
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+        <a href="{% url 'home' %}" class="continue-shopping">
+            ← Continue Shopping
+        </a>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <h2>ZAYLO</h2>
+
+        <p>Your Online Shopping Destination.</p>
+
+        <p>© 2026 ZAYLO. All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>
