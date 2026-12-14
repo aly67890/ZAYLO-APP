@@ -25,7 +25,12 @@ SECRET_KEY = 'django-insecure-&3gsay-(x8xeh$(kifhr@fv)@x5@8r57c3$bdcr!z(4939ccud
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '10.0.2.2']
+ALLOWED_HOSTS = [
+    'zaylo-app.ethiodeploy.app',
+    'localhost',
+    '127.0.0.1',
+    '10.0.2.2',
+]
 
 
 # Application definition
@@ -143,8 +148,3 @@ REST_FRAMEWORK = {
     ],
 }
 
-ALLOWED_HOSTS = [
-    'zaylo-app.ethiodeploy.app',
-    'localhost',
-    '127.0.0.1',
-]
