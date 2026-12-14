@@ -32,6 +32,10 @@ ALLOWED_HOSTS = [
     '10.0.2.2',
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://zaylo-app.ethiodeploy.app',
+]
+
 
 # Application definition
 
