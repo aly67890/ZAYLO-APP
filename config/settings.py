@@ -142,3 +142,9 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
     ],
 }
+
+ALLOWED_HOSTS = [
+    'zaylo-app.ethiodeploy.app',
+    'localhost',
+    '127.0.0.1',
+]
